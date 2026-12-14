@@ -1,0 +1,595 @@
+
+import { useMemo, useState } from "react";
+import "./App.css";
+
+const opportunities = [
+  {
+    id: 1,
+    name: "Public University Scholarship",
+    bmName: "Biasiswa Universiti Awam",
+    organisation: "Public University",
+    bmOrganisation: "Universiti Awam",
+    sector: "IPTA",
+    level: ["STPM", "Matriculation", "Diploma", "Degree"],
+    type: "University Scholarship",
+    description: "Example listing for scholarships offered directly by Malaysian public universities.",
+    bmDescription: "Contoh senarai biasiswa yang ditawarkan secara langsung oleh universiti awam Malaysia.",
+    requirements: [
+      "Meet the university's admission requirements.",
+      "Meet the published academic requirements.",
+      "Check eligible courses and programmes.",
+      "Submit the required supporting documents."
+    ],
+    bmRequirements: [
+      "Memenuhi syarat kemasukan universiti.",
+      "Memenuhi syarat akademik yang ditetapkan.",
+      "Semak kursus dan program yang layak.",
+      "Hantar dokumen sokongan yang diperlukan."
+    ],
+    benefits: "Depends on the university programme.",
+    bmBenefits: "Bergantung pada program universiti.",
+    deadline: "Check with the university",
+    officialUrl: "https://www.mohe.gov.my/"
+  },
+  {
+    id: 2,
+    name: "Private University Merit Scholarship",
+    bmName: "Biasiswa Merit Universiti Swasta",
+    organisation: "Private University",
+    bmOrganisation: "Universiti Swasta",
+    sector: "IPTS",
+    level: ["SPM", "STPM", "Diploma", "Degree"],
+    type: "Merit Scholarship",
+    description: "Example listing for merit awards and tuition-fee scholarships offered by private institutions.",
+    bmDescription: "Contoh senarai anugerah merit dan biasiswa yuran pengajian daripada institusi swasta.",
+    requirements: [
+      "Meet the institution's entry requirements.",
+      "Provide certified academic results.",
+      "Meet the scholarship's merit criteria.",
+      "Check the terms for maintaining the award."
+    ],
+    bmRequirements: [
+      "Memenuhi syarat kemasukan institusi.",
+      "Menyediakan keputusan akademik yang disahkan.",
+      "Memenuhi kriteria merit biasiswa.",
+      "Semak syarat untuk mengekalkan biasiswa."
+    ],
+    benefits: "Possible tuition-fee reduction, subject to provider terms.",
+    bmBenefits: "Kemungkinan pengurangan yuran pengajian, tertakluk kepada syarat penyedia.",
+    deadline: "Check with the institution",
+    officialUrl: "https://www.mohe.gov.my/"
+  },
+  {
+    id: 3,
+    name: "JPA Sponsorship Opportunities",
+    bmName: "Peluang Penajaan JPA",
+    organisation: "Public Service Department",
+    bmOrganisation: "Jabatan Perkhidmatan Awam",
+    sector: "Government",
+    level: ["STPM", "Matriculation", "Degree", "Postgraduate"],
+    type: "Government Sponsorship",
+    description: "Explore education sponsorship programmes administered by JPA.",
+    bmDescription: "Terokai program penajaan pendidikan yang dikendalikan oleh JPA.",
+    requirements: [
+      "Meet the specific programme eligibility conditions.",
+      "Meet the academic requirements.",
+      "Check citizenship and age conditions.",
+      "Prepare the documents listed in the official announcement."
+    ],
+    bmRequirements: [
+      "Memenuhi syarat kelayakan program tertentu.",
+      "Memenuhi syarat akademik.",
+      "Semak syarat kewarganegaraan dan umur.",
+      "Sediakan dokumen yang disenaraikan dalam pengumuman rasmi."
+    ],
+    benefits: "Depends on the specific sponsorship programme.",
+    bmBenefits: "Bergantung pada program penajaan tertentu.",
+    deadline: "Check the official announcement",
+    officialUrl: "https://www.jpa.gov.my/"
+  },
+  {
+    id: 4,
+    name: "MARA Education Financing",
+    bmName: "Pembiayaan Pendidikan MARA",
+    organisation: "Majlis Amanah Rakyat",
+    bmOrganisation: "Majlis Amanah Rakyat",
+    sector: "Government",
+    level: ["Diploma", "Degree", "Postgraduate"],
+    type: "Education Financing",
+    description: "Explore education financing and sponsorship opportunities administered by MARA.",
+    bmDescription: "Terokai peluang pembiayaan dan penajaan pendidikan yang dikendalikan oleh MARA.",
+    requirements: [
+      "Check the eligibility conditions of the selected programme.",
+      "Check institution and course recognition requirements.",
+      "Review academic and financial conditions.",
+      "Prepare the required supporting documents."
+    ],
+    bmRequirements: [
+      "Semak syarat kelayakan program yang dipilih.",
+      "Semak syarat pengiktirafan institusi dan kursus.",
+      "Semak syarat akademik dan kewangan.",
+      "Sediakan dokumen sokongan yang diperlukan."
+    ],
+    benefits: "Depends on the selected financing programme.",
+    bmBenefits: "Bergantung pada program pembiayaan yang dipilih.",
+    deadline: "Check the official announcement",
+    officialUrl: "https://www.mara.gov.my/"
+  },
+  {
+    id: 5,
+    name: "PETRONAS Education Sponsorship",
+    bmName: "Penajaan Pendidikan PETRONAS",
+    organisation: "PETRONAS",
+    bmOrganisation: "PETRONAS",
+    sector: "Corporate",
+    level: ["STPM", "Matriculation", "Degree"],
+    type: "Corporate Sponsorship",
+    description: "Explore education sponsorship opportunities offered by PETRONAS.",
+    bmDescription: "Terokai peluang penajaan pendidikan yang ditawarkan oleh PETRONAS.",
+    requirements: [
+      "Check the current sponsorship programme.",
+      "Review academic and subject requirements.",
+      "Check eligible courses and institutions.",
+      "Review interview and selection requirements."
+    ],
+    bmRequirements: [
+      "Semak program penajaan semasa.",
+      "Semak syarat akademik dan mata pelajaran.",
+      "Semak kursus dan institusi yang layak.",
+      "Semak syarat temu duga dan pemilihan."
+    ],
+    benefits: "Depends on the sponsorship offer.",
+    bmBenefits: "Bergantung pada tawaran penajaan.",
+    deadline: "Check the official announcement",
+    officialUrl: "https://www.petronas.com/"
+  },
+  {
+    id: 6,
+    name: "Yayasan Khazanah Scholarships",
+    bmName: "Biasiswa Yayasan Khazanah",
+    organisation: "Yayasan Khazanah",
+    bmOrganisation: "Yayasan Khazanah",
+    sector: "Foundation",
+    level: ["Degree", "Postgraduate"],
+    type: "Foundation Scholarship",
+    description: "Explore education scholarship programmes offered by Yayasan Khazanah.",
+    bmDescription: "Terokai program biasiswa pendidikan yang ditawarkan oleh Yayasan Khazanah.",
+    requirements: [
+      "Check the specific scholarship programme.",
+      "Review academic performance requirements.",
+      "Check eligible courses and institutions.",
+      "Review the selection process and supporting documents."
+    ],
+    bmRequirements: [
+      "Semak program biasiswa tertentu.",
+      "Semak syarat pencapaian akademik.",
+      "Semak kursus dan institusi yang layak.",
+      "Semak proses pemilihan dan dokumen sokongan."
+    ],
+    benefits: "Depends on the scholarship programme.",
+    bmBenefits: "Bergantung pada program biasiswa.",
+    deadline: "Check the official announcement",
+    officialUrl: "https://www.yayasankhazanah.com.my/"
+  }
+];
+
+const translations = {
+  en: {
+    home: "Home",
+    ipta: "IPTA Scholarships",
+    ipts: "IPTS Scholarships",
+    government: "Government",
+    corporate: "Corporate",
+    financial: "Financial Aid",
+    guide: "Application Guide",
+    explore: "Explore Opportunities",
+    eyebrow: "YOUR EDUCATION. YOUR FUTURE.",
+    title1: "Find the support.",
+    title2: "Fund your future.",
+    intro: "Discover scholarships, sponsorships and education financial assistance from institutions and organisations across Malaysia.",
+    searchTitle: "Find opportunities that fit your future.",
+    searchDescription: "Search by scholarship, organisation or funding provider.",
+    searchPlaceholder: "Search scholarships or organisations...",
+    allSectors: "All sectors",
+    allLevels: "All education levels",
+    allTypes: "All funding types",
+    results: "Available listings",
+    viewDetails: "View requirements",
+    noResults: "No matching opportunities found.",
+    details: "Scholarship details",
+    eligibility: "Eligibility and requirements",
+    benefits: "Financial benefits",
+    deadline: "Application deadline",
+    application: "Application source",
+    official: "Visit official website",
+    close: "Close",
+    notice: "Demonstration listings only. Availability and eligibility have not been verified. Always refer to the official provider for current information.",
+    sectorsTitle: "Explore by institution and provider",
+    sectorsDescription: "Find opportunities from different education sectors and funding providers.",
+    levelsTitle: "Opportunities for every education level",
+    about: "Our purpose",
+    aboutTitle: "Education opportunities, made easier to discover.",
+    aboutDescription: "ScholarConnect Malaysia aims to bring scholarship and financial assistance information together in one accessible platform.",
+    language: "BM",
+    reset: "Reset filters"
+  },
+  bm: {
+    home: "Laman Utama",
+    ipta: "Biasiswa IPTA",
+    ipts: "Biasiswa IPTS",
+    government: "Kerajaan",
+    corporate: "Korporat",
+    financial: "Bantuan Kewangan",
+    guide: "Panduan Permohonan",
+    explore: "Terokai Peluang",
+    eyebrow: "PENDIDIKAN ANDA. MASA DEPAN ANDA.",
+    title1: "Cari sokongan.",
+    title2: "Bina masa depan.",
+    intro: "Temui biasiswa, penajaan dan bantuan kewangan pendidikan daripada institusi dan organisasi di seluruh Malaysia.",
+    searchTitle: "Cari peluang yang sesuai untuk anda.",
+    searchDescription: "Cari mengikut biasiswa, organisasi atau penyedia dana.",
+    searchPlaceholder: "Cari biasiswa atau organisasi...",
+    allSectors: "Semua sektor",
+    allLevels: "Semua peringkat pendidikan",
+    allTypes: "Semua jenis pembiayaan",
+    results: "Senarai peluang",
+    viewDetails: "Lihat syarat",
+    noResults: "Tiada peluang yang sepadan ditemui.",
+    details: "Maklumat biasiswa",
+    eligibility: "Kelayakan dan syarat",
+    benefits: "Manfaat kewangan",
+    deadline: "Tarikh tutup permohonan",
+    application: "Sumber permohonan",
+    official: "Lawati laman web rasmi",
+    close: "Tutup",
+    notice: "Senarai demonstrasi sahaja. Ketersediaan dan kelayakan belum disahkan. Sentiasa rujuk penyedia rasmi untuk maklumat terkini.",
+    sectorsTitle: "Terokai mengikut institusi dan penyedia",
+    sectorsDescription: "Cari peluang daripada pelbagai sektor pendidikan dan penyedia pembiayaan.",
+    levelsTitle: "Peluang untuk setiap peringkat pendidikan",
+    about: "Tujuan kami",
+    aboutTitle: "Peluang pendidikan lebih mudah ditemui.",
+    aboutDescription: "ScholarConnect Malaysia bertujuan menghimpunkan maklumat biasiswa dan bantuan kewangan dalam satu platform yang mudah diakses.",
+    language: "EN",
+    reset: "Tetapkan semula"
+  }
+};
+
+const educationLevels = [
+  "SPM",
+  "STPM",
+  "Matriculation",
+  "Diploma",
+  "Degree",
+  "Postgraduate",
+  "TVET"
+];
+
+const sectors = [
+  { id: "IPTA", label: "IPTA", description: "Public universities", icon: "🏛️" },
+  { id: "IPTS", label: "IPTS", description: "Private universities", icon: "🎓" },
+  { id: "Government", label: "Government", description: "Government sponsorships", icon: "🏢" },
+  { id: "Corporate", label: "Corporate", description: "Company sponsorships", icon: "💼" },
+  { id: "Foundation", label: "Foundations", description: "Grants and foundations", icon: "🤝" }
+];
+
+function App() {
+  const [language, setLanguage] = useState("en");
+  const [search, setSearch] = useState("");
+  const [sector, setSector] = useState("All");
+  const [level, setLevel] = useState("All");
+  const [type, setType] = useState("All");
+  const [selected, setSelected] = useState(null);
+  const [saved, setSaved] = useState([]);
+const [compareIds, setCompareIds] = useState([]);
+  const t = translations[language];
+
+  const filtered = useMemo(() => {
+    return opportunities.filter((item) => {
+      const query = search.toLowerCase();
+
+      const matchesSearch =
+        item.name.toLowerCase().includes(query) ||
+        item.organisation.toLowerCase().includes(query) ||
+        item.sector.toLowerCase().includes(query) ||
+        item.bmName.toLowerCase().includes(query) ||
+        item.bmOrganisation.toLowerCase().includes(query);
+
+      const matchesSector = sector === "All" || item.sector === sector;
+      const matchesLevel = level === "All" || item.level.includes(level);
+      const matchesType = type === "All" || item.type === type;
+
+      return matchesSearch && matchesSector && matchesLevel && matchesType;
+    });
+  }, [search, sector, level, type]);
+
+  function resetFilters() {
+    setSearch("");
+    setSector("All");
+    setLevel("All");
+    setType("All");
+  }
+
+ 
+function toggleSaved(id) {
+  setSaved((previous) =>
+    previous.includes(id)
+      ? previous.filter((savedId) => savedId !== id)
+      : [...previous, id]
+  );
+}
+
+function toggleCompare(id) {
+  setCompareIds((previous) => {
+    if (previous.includes(id)) {
+      return previous.filter((item) => item !== id);
+    }
+
+    if (previous.length >= 3) {
+      alert("You can compare up to 3 scholarships.");
+      return previous;
+    }
+
+    return [...previous, id];
+  });
+}
+
+  function chooseSector(value) {
+    setSector(value);
+    document.getElementById("scholarships")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  return (
+    <div className="app">
+      <header className="navbar">
+        <a className="brand" href="#home">
+          <span className="brand-icon">S</span>
+          <span>ScholarConnect <span className="brand-malaysia">Malaysia</span></span>
+        </a>
+
+        <nav className="nav-links">
+          <a href="#home">{t.home}</a>
+          <a href="#scholarships">{t.explore}</a>
+          <a href="#sectors">{t.sectorsTitle}</a>
+          <a href="#about">{t.about}</a>
+        </nav>
+
+        <div className="nav-actions">
+          <button className="language-button" onClick={() => setLanguage(language === "en" ? "bm" : "en")}>
+            {t.language}
+          </button>
+          <a className="login-button" href="#scholarships">{t.explore}</a>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-content">
+            <span className="eyebrow">{t.eyebrow}</span>
+            <h1>{t.title1}<br /><span>{t.title2}</span></h1>
+            <p>{t.intro}</p>
+            <a href="#scholarships" className="primary-button">
+              {t.explore} <span>→</span>
+            </a>
+            <div className="hero-note">✓ One platform. More opportunities.</div>
+          </div>
+
+          <div className="hero-visual">
+            <div className="visual-circle">
+              <div className="graduation-icon">🎓</div>
+              <div className="visual-card card-one">
+                <span>📚</span>
+                <div><strong>Education</strong><small>Opportunities</small></div>
+              </div>
+              <div className="visual-card card-two">
+                <span>🌟</span>
+                <div><strong>Your Future</strong><small>Starts Here</small></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="organisations" id="sectors">
+          <span className="eyebrow">SCHOLARSHIP DISCOVERY</span>
+          <h2>{t.sectorsTitle}</h2>
+          <p>{t.sectorsDescription}</p>
+
+          <div className="sector-grid">
+            {sectors.map((item) => (
+              <button
+                className={`sector-card ${sector === item.id ? "active" : ""}`}
+                key={item.id}
+                onClick={() => chooseSector(item.id)}
+              >
+                <span className="sector-icon">{item.icon}</span>
+                <strong>{item.label}</strong>
+                <small>{item.description}</small>
+                <b>Explore →</b>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="search-section" id="scholarships">
+          <div className="search-heading">
+            <span className="eyebrow">DISCOVER OPPORTUNITIES</span>
+            <h2>{t.searchTitle}</h2>
+            <p>{t.searchDescription}</p>
+          </div>
+
+          <div className="search-controls">
+            <div className="search-input">
+              <span>⌕</span>
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={t.searchPlaceholder}
+              />
+            </div>
+
+            <select value={sector} onChange={(event) => setSector(event.target.value)}>
+              <option value="All">{t.allSectors}</option>
+              <option value="IPTA">IPTA</option>
+              <option value="IPTS">IPTS</option>
+              <option value="Government">{t.government}</option>
+              <option value="Corporate">{t.corporate}</option>
+              <option value="Foundation">Foundations</option>
+            </select>
+
+            <select value={level} onChange={(event) => setLevel(event.target.value)}>
+              <option value="All">{t.allLevels}</option>
+              {educationLevels.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+
+            <button onClick={resetFilters}>{t.reset}</button>
+          </div>
+
+          <div className="results-heading">
+            <h3>{t.results}</h3>
+            <span>{filtered.length} listings</span>
+          </div>
+
+
+<div className="scholarship-grid">
+  {filtered.map((item) => (
+    <article className="scholarship-card" key={item.id}>
+      <div className="card-top">
+        <span className="category-tag">{item.sector}</span>
+        <button
+          className={`save-button ${saved.includes(item.id) ? "is-saved" : ""}`}
+          onClick={() => toggleSaved(item.id)}
+          aria-label="Save scholarship"
+        >
+          {saved.includes(item.id) ? "♥" : "♡"}
+        </button>
+      </div>
+
+      <h3>{language === "en" ? item.name : item.bmName}</h3>
+
+      <p className="organisation">
+        {language === "en" ? item.organisation : item.bmOrganisation}
+      </p>
+
+      <p className="description">
+        {language === "en" ? item.description : item.bmDescription}
+      </p>
+
+      <div className="card-details">
+        <span>🎓 {item.level.join(", ")}</span>
+        <span>📋 {item.type}</span>
+      </div>
+
+      <div className="card-footer">
+        <span>{item.deadline}</span>
+
+        <div className="card-actions">
+          <button
+            className={`compare-select ${
+              compareIds.includes(item.id) ? "selected" : ""
+            }`}
+            onClick={() => toggleCompare(item.id)}
+          >
+            {compareIds.includes(item.id) ? "✓ Selected" : "+ Compare"}
+          </button>
+
+          <button
+            className="details-button"
+            onClick={() => setSelected(item)}
+          >
+            {t.viewDetails} →
+          </button>
+        </div>
+      </div>
+    </article>
+  ))}
+</div>
+
+{filtered.length === 0 && (
+  <div className="empty-state">
+    <h3>{t.noResults}</h3>
+    <button onClick={resetFilters}>{t.reset}</button>
+  </div>
+)}
+
+        </section>
+
+        <section className="levels-section">
+          <div className="section-heading">
+            <span className="eyebrow">FOR EVERY LEARNER</span>
+            <h2>{t.levelsTitle}</h2>
+          </div>
+
+          <div className="level-grid">
+            {educationLevels.map((item, index) => (
+              <button
+                className="level-card"
+                key={item}
+                onClick={() => {
+                  setLevel(item);
+                  document.getElementById("scholarships")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{item}</h3>
+                <p>Explore education funding opportunities.</p>
+                <b>Explore →</b>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="about-section" id="about">
+          <span className="eyebrow">{t.about}</span>
+          <h2>{t.aboutTitle}</h2>
+          <p>{t.aboutDescription}</p>
+        </section>
+      </main>
+
+      <footer>
+        <a className="brand footer-brand" href="#home">
+          <span className="brand-icon">S</span>
+          ScholarConnect Malaysia
+        </a>
+        <p>Making education opportunities easier to find.</p>
+        <small>© 2026 ScholarConnect Malaysia · Independent student project.</small>
+      </footer>
+
+      {selected && (
+        <div className="modal-backdrop" onClick={() => setSelected(null)}>
+          <section className="scholarship-modal" onClick={(event) => event.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelected(null)}>×</button>
+            <span className="category-tag">{selected.sector}</span>
+            <h2>{language === "en" ? selected.name : selected.bmName}</h2>
+            <p className="organisation">
+              {language === "en" ? selected.organisation : selected.bmOrganisation}
+            </p>
+
+            <h3>{t.eligibility}</h3>
+            <ul>
+              {(language === "en" ? selected.requirements : selected.bmRequirements).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>{t.benefits}</h3>
+            <p>{language === "en" ? selected.benefits : selected.bmBenefits}</p>
+
+            <h3>{t.deadline}</h3>
+            <p>{selected.deadline}</p>
+
+            <h3>{t.application}</h3>
+            <a className="primary-button" href={selected.officialUrl} target="_blank" rel="noreferrer">
+              {t.official} ↗
+            </a>
+
+            <p className="disclaimer">{t.notice}</p>
+            <button className="modal-close-button" onClick={() => setSelected(null)}>
+              {t.close}
+            </button>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
